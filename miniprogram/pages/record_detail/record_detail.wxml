@@ -1,0 +1,84 @@
+<view class="container" wx:if="{{ record }}">
+  <view class="detail-card">
+    <view class="task-header">
+      <view class="task-icon">
+        <text>{{ getTaskIcon(record.taskName) }}</text>
+      </view>
+      <view class="task-title">
+        <text class="name">{{ record.taskName }}</text>
+        <text class="score">获得 +{{ record.score }} 分</text>
+      </view>
+    </view>
+
+    <view class="detail-info">
+      <view class="info-item">
+        <text class="label">打卡学生</text>
+        <text class="value">{{ record.studentName }}</text>
+      </view>
+      <view class="info-item">
+        <text class="label">打卡时间</text>
+        <text class="value">{{ formatTime(record.checkinTime) }}</text>
+      </view>
+      <view class="info-item">
+        <text class="label">备注</text>
+        <text class="value">{{ record.remark || '无备注' }}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="edit-section">
+    <text class="section-title">编辑打卡记录</text>
+    
+    <view class="form-item">
+      <text class="form-label">选择任务</text>
+      <picker mode="selector" range="{{ tasks }}" range-key="taskName" bindchange="onTaskChange">
+        <view class="picker-value">
+          {{ editTask && editTask.taskName ? editTask.taskName : record.taskName }}
+          <text class="picker-arrow">▼</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">修改得分</text>
+      <view class="score-input-group">
+        <view class="score-btn" bindtap="decreaseScore">-</view>
+        <input class="score-input" type="number" value="{{ editScore || record.score }}" bindinput="onScoreInput" />
+        <view class="score-btn" bindtap="increaseScore">+</view>
+      </view>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">备注</text>
+      <textarea class="remark-input" placeholder="请输入备注..." value="{{ editRemark || record.remark }}" bindinput="onRemarkInput" maxlength="100" />
+    </view>
+
+    <view class="action-buttons">
+      <view class="edit-btn" bindtap="updateRecord">
+        <text>保存修改</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="delete-section">
+    <view class="delete-btn" bindtap="showDeleteConfirm">
+      <text>🗑️ 删除记录</text>
+    </view>
+  </view>
+
+  <view class="modal" wx:if="{{ showConfirm }}" bindtap="hideConfirm">
+    <view class="modal-content" catchtap="stopPropagation">
+      <view class="confirm-icon">⚠️</view>
+      <text class="confirm-title">确认删除</text>
+      <text class="confirm-desc">删除后将无法恢复，同时学生积分将扣除 {{ record.score }} 分</text>
+      <view class="confirm-buttons">
+        <view class="confirm-btn cancel" bindtap="hideConfirm">取消</view>
+        <view class="confirm-btn delete" bindtap="deleteRecord">确认删除</view>
+      </view>
+    </view>
+  </view>
+</view>
+
+<view class="loading" wx:else>
+  <text>加载中...</text>
+</view>

@@ -1,0 +1,111 @@
+<view class="container">
+  <view class="header">
+    <view class="user-info">
+      <view class="avatar">
+        <text class="avatar-text">{{ currentStudent && currentStudent.name ? currentStudent.name.charAt(0) : '?' }}</text>
+      </view>
+      <view class="user-detail">
+        <text class="user-name">{{ currentStudent && currentStudent.name ? currentStudent.name : '未绑定学生' }}</text>
+        <text class="user-score">当前积分: {{ currentStudent && currentStudent.totalScore ? currentStudent.totalScore : 0 }}</text>
+      </view>
+    </view>
+    <view class="bind-btn" bindtap="showBindModal" wx:if="{{ !currentStudent }}">
+      <text>绑定学生</text>
+    </view>
+  </view>
+
+  <view class="task-section">
+    <text class="section-title">选择值日任务</text>
+    <view class="task-list">
+      <view 
+        class="task-item {{ selectedTask && selectedTask.taskName === task.taskName ? 'selected' : '' }}" 
+        wx:for="{{ tasks }}" 
+        wx:key="taskName"
+        bindtap="selectTask"
+        data-task="{{ task }}"
+      >
+        <view class="task-icon">
+          <text>{{ getTaskIcon(task.taskName) }}</text>
+        </view>
+        <view class="task-info">
+          <text class="task-name">{{ task.taskName }}</text>
+          <text class="task-score">+{{ task.baseScore }} 分</text>
+        </view>
+        <view class="task-select" wx:if="{{ selectedTask && selectedTask.taskName === task.taskName }}">
+          <text>✓</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="remark-section">
+    <text class="section-title">备注（可选）</text>
+    <textarea 
+      class="remark-input" 
+      placeholder="请输入备注信息..." 
+      value="{{ remark }}"
+      bindinput="onRemarkInput"
+      maxlength="100"
+    />
+  </view>
+
+  <view class="checkin-btn" bindtap="handleCheckin" wx:if="{{ selectedTask && currentStudent }}">
+    <text>立即打卡 +{{ selectedTask.baseScore }}分</text>
+  </view>
+
+  <view class="history-section">
+    <view class="section-header">
+      <text class="section-title">我的打卡记录</text>
+      <text class="view-all" bindtap="viewAllHistory">查看全部</text>
+    </view>
+    <view class="history-list">
+      <view 
+        class="history-item" 
+        wx:for="{{ recentCheckins }}" 
+        wx:key="_id"
+        bindtap="goToDetail"
+        data-id="{{ item._id }}"
+      >
+        <view class="history-icon">
+          <text>{{ getTaskIcon(item.taskName) }}</text>
+        </view>
+        <view class="history-info">
+          <text class="history-task">{{ item.taskName }}</text>
+          <text class="history-time">{{ formatTime(item.checkinTime) }}</text>
+        </view>
+        <view class="history-score">+{{ item.score }}</view>
+      </view>
+    </view>
+    <view class="empty-tip" wx:if="{{ recentCheckins.length === 0 }}">
+      <text>暂无打卡记录</text>
+    </view>
+  </view>
+
+  <view class="modal" wx:if="{{ showModal }}" bindtap="hideModal">
+    <view class="modal-content" catchtap="stopPropagation">
+      <view class="modal-header">
+        <text class="modal-title">绑定学生</text>
+        <view class="modal-close" bindtap="hideModal">×</view>
+      </view>
+      <view class="modal-body">
+        <view class="form-item">
+          <text class="form-label">选择学生</text>
+          <picker mode="selector" range="{{ students }}" range-key="name" bindchange="onStudentChange">
+            <view class="picker-value">
+              {{ bindStudent && bindStudent.name ? bindStudent.name : '请选择学生' }}
+              <text class="picker-arrow">▼</text>
+            </view>
+          </picker>
+        </view>
+        <view class="form-item">
+          <text class="form-label">班级（可选）</text>
+          <input class="form-input" placeholder="请输入班级" value="{{ className }}" bindinput="onClassNameInput" />
+        </view>
+      </view>
+      <view class="modal-footer">
+        <view class="modal-btn cancel" bindtap="hideModal">取消</view>
+        <view class="modal-btn confirm" bindtap="confirmBind">确认绑定</view>
+      </view>
+    </view>
+  </view>
+</view>

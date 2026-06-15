@@ -1,0 +1,111 @@
+<view class="container">
+  <view class="header">
+    <view class="title">
+      <text class="main-title">🏆 积分排行榜</text>
+      <text class="sub-title">班级值日积分统计</text>
+    </view>
+    <view class="refresh-btn" bindtap="refreshData">
+      <text>🔄</text>
+    </view>
+  </view>
+
+  <view class="filter-bar">
+    <view 
+      class="filter-item {{ filterType === 'all' ? 'active' : '' }}" 
+      bindtap="setFilter" 
+      data-type="all"
+    >
+      <text>全部</text>
+    </view>
+    <view 
+      class="filter-item {{ filterType === 'class' ? 'active' : '' }}" 
+      bindtap="setFilter" 
+      data-type="class"
+    >
+      <text>按班级</text>
+    </view>
+  </view>
+
+  <view class="class-picker" wx:if="{{ filterType === 'class' }}">
+    <picker mode="selector" range="{{ classList }}" bindchange="onClassChange">
+      <view class="picker-content">
+        <text>{{ selectedClass || '请选择班级' }}</text>
+        <text class="arrow">▼</text>
+      </view>
+    </picker>
+  </view>
+
+  <view class="rank-list">
+    <view 
+      class="rank-item" 
+      wx:for="{{ students }}" 
+      wx:key="_id"
+      bindtap="showStudentDetail"
+      data-student="{{ item }}"
+    >
+      <view class="rank-badge" :class="'rank-' + (index + 1)">
+        <text wx:if="{{ index === 0 }}">🥇</text>
+        <text wx:elif="{{ index === 1 }}">🥈</text>
+        <text wx:elif="{{ index === 2 }}">🥉</text>
+        <text wx:else>{{ index + 1 }}</text>
+      </view>
+      <view class="student-info">
+        <view class="avatar">
+          <text>{{ item.name ? item.name.charAt(0) : '?' }}</text>
+        </view>
+        <view class="detail">
+          <text class="name">{{ item.name }}</text>
+          <text class="class">{{ item.className || '未填写班级' }}</text>
+        </view>
+      </view>
+      <view class="score-section">
+        <text class="score">{{ item.totalScore || 0 }}</text>
+        <text class="label">积分</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty-state" wx:if="{{ students.length === 0 }}">
+    <text class="empty-icon">📊</text>
+    <text class="empty-text">暂无数据</text>
+    <text class="empty-hint">快去打卡获取积分吧！</text>
+  </view>
+
+  <view class="modal" wx:if="{{ showDetail }}" bindtap="hideDetail">
+    <view class="modal-content" catchtap="stopPropagation">
+      <view class="modal-header">
+        <text class="modal-title">{{ selectedStudent && selectedStudent.name ? selectedStudent.name : '' }} 的详情</text>
+        <view class="modal-close" bindtap="hideDetail">×</view>
+      </view>
+      <view class="modal-body">
+        <view class="detail-card">
+          <view class="detail-avatar">
+            <text>{{ selectedStudent && selectedStudent.name ? selectedStudent.name.charAt(0) : '?' }}</text>
+          </view>
+          <text class="detail-name">{{ selectedStudent && selectedStudent.name ? selectedStudent.name : '' }}</text>
+          <text class="detail-class">{{ selectedStudent && selectedStudent.className ? selectedStudent.className : '未填写班级' }}</text>
+          <view class="detail-score">
+            <text class="score-value">{{ selectedStudent && selectedStudent.totalScore ? selectedStudent.totalScore : 0 }}</text>
+            <text class="score-label">总积分</text>
+          </view>
+        </view>
+        <view class="detail-section">
+          <text class="section-title">打卡记录</text>
+          <view class="record-list">
+            <view class="record-item" wx:for="{{ studentCheckins }}" wx:key="_id">
+              <view class="record-icon">{{ getTaskIcon(item.taskName) }}</view>
+              <view class="record-info">
+                <text class="record-task">{{ item.taskName }}</text>
+                <text class="record-time">{{ formatTime(item.checkinTime) }}</text>
+              </view>
+              <text class="record-score">+{{ item.score }}</text>
+            </view>
+          </view>
+          <view class="empty-record" wx:if="{{ studentCheckins.length === 0 }}">
+            <text>暂无打卡记录</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
